@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GO4DM — Resource Allocations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--red:#e63946;--orange:#f4a261;--dark:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--blue:#58a6ff;--purple:#bc8cff;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+    .sidebar-logo{padding:26px 22px 18px;border-bottom:1px solid var(--border);}
+    .sidebar-logo span{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--red);}
+    .sidebar-logo p{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:1px;text-transform:uppercase;}
+    .nav-links{padding:14px 10px;flex:1;overflow-y:auto;}
+    .nav-section{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;padding:10px 12px 6px;}
+    .nav-links a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:all 0.2s;margin-bottom:2px;}
+    .nav-links a:hover,.nav-links a.active{background:rgba(230,57,70,0.12);color:var(--text);}
+    .nav-links a.active{color:var(--red);}
+    .nav-links a .icon{font-size:16px;width:20px;text-align:center;}
+    .main{margin-left:220px;padding:36px;}
+    .page-header{margin-bottom:28px;}
+    .page-header h1{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:3px;line-height:1;}
+    .page-header p{color:var(--muted);margin-top:5px;font-size:13px;}
+    .content-grid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start;}
+    .form-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;position:sticky;top:22px;}
+    .form-card h2{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--purple);margin-bottom:18px;}
+    .form-group{margin-bottom:14px;}
+    .form-group label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+    .form-group select,.form-group input{width:100%;background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;}
+    .form-group select:focus,.form-group input:focus{border-color:var(--purple);}
+    .form-group select option{background:var(--dark);}
+    .btn{width:100%;padding:11px;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+    .btn-purple{background:var(--purple);color:#0d1117;}
+    .btn-purple:hover{opacity:0.85;}
+    .mn-note{background:rgba(188,140,255,0.05);border:1px solid rgba(188,140,255,0.2);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--muted);}
+    .mn-note strong{color:var(--purple);}
+    .table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+    .table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .table-header h2{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;}
+    .badge-purple{background:rgba(188,140,255,0.15);color:var(--purple);border:1px solid rgba(188,140,255,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+    table{width:100%;border-collapse:collapse;}
+    th{padding:11px 18px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);border-bottom:1px solid var(--border);}
+    td{padding:13px 18px;font-size:13px;border-bottom:1px solid rgba(48,54,61,0.5);}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(255,255,255,0.02);}
+    .res-pill{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(63,185,80,0.15);color:var(--green);border:1px solid rgba(63,185,80,0.3);}
+    .delete-btn{background:rgba(230,57,70,0.1);color:var(--red);border:1px solid rgba(230,57,70,0.3);padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .delete-btn:hover{background:rgba(230,57,70,0.25);}
+    .empty-state{padding:40px;text-align:center;color:var(--muted);}
+    .empty-state .eicon{font-size:36px;margin-bottom:10px;}
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand a span{color:#e63312;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#333;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;color:#444;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+  .main{margin-left:220px;padding:20px 36px 36px;}
+
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="/admin_dashboard">GO4DM</a>
+    <small>Disaster Management</small>
+  </div>
+  <div class="sidebar-role">🛡 Admin Access</div>
+  <div class="nav-section">
+    <div class="nav-section-label">Operations</div>
+    <a href="/admin_dashboard" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="/queue" class="nav-link"><span class="nav-icon">🚨</span> Rescue Queue</a>
+    <a href="/assignments" class="nav-link"><span class="nav-icon">📋</span> Assign Teams</a>
+    <a href="/allocations" class="nav-link active"><span class="nav-icon">📦</span> Allocate Resources</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Management</div>
+    <a href="/admin" class="nav-link"><span class="nav-icon">🛡</span> Admins</a>
+    <a href="/array" class="nav-link"><span class="nav-icon">👥</span> Citizens</a>
+    <a href="/stack" class="nav-link"><span class="nav-icon">🏥</span> Resources</a>
+    <a href="/teams" class="nav-link"><span class="nav-icon">🚑</span> Teams</a>
+    <a href="/linkedlist" class="nav-link"><span class="nav-icon">🔗</span> Volunteers</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Analytics</div>
+    <a href="/views" class="nav-link"><span class="nav-icon">🔍</span> Database Views</a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="/" class="back-home">← Back to Home</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-header"><h1>🗃️ Resource Allocations</h1><p>M:N relationship — a request can use multiple resources, a resource can serve multiple requests</p></div>
+  <div class="content-grid">
+    <div class="form-card">
+      <h2>➕ Allocate Resource</h2>
+      <div class="mn-note"><strong>M:N Relationship:</strong> Each allocation links one Rescue Request to one Resource via the Resource_Allocation junction table.</div>
+      <form method="POST">
+        <input type="hidden" name="action" value="allocate"/>
+        <div class="form-group"><label>Rescue Request</label>
+          <select name="request_id" required>
+            <option value="">— Select Request —</option>
+            {% for r in requests %}<option value="{{ r.id }}">#{{ r.id }} — {{ r.disaster }} @ {{ r.location }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Resource</label>
+          <select name="resource_id" required>
+            <option value="">— Select Resource —</option>
+            {% for r in resources %}<option value="{{ r.id }}">#{{ r.id }} — {{ r.name }} ({{ r.type }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Quantity Used</label><input type="number" name="quantity_used" value="1" min="1"/></div>
+        <div class="form-group"><label>Authorized by Admin</label>
+          <select name="admin_id">
+            <option value="">— None —</option>
+            {% for a in admins %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-purple">🗃️ Allocate</button>
+      </form>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><h2>All Allocations</h2><span class="badge-purple">{{ allocations|length }} records</span></div>
+      {% if allocations %}
+      <table>
+        <thead><tr><th>ID</th><th>Request</th><th>Citizen</th><th>Disaster</th><th>Resource</th><th>Type</th><th>Qty</th><th>Admin</th><th>At</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for a in allocations %}
+          <tr>
+            <td style="color:var(--muted);font-size:11px;">#{{ a.id }}</td>
+            <td style="color:var(--blue);font-size:12px;">#{{ a.request_id }}</td>
+            <td style="font-weight:600;">{{ a.citizen }}</td>
+            <td>{{ a.disaster }}</td>
+            <td style="font-weight:600;">{{ a.resource }}</td>
+            <td><span class="res-pill">{{ a.resource_type }}</span></td>
+            <td style="color:var(--purple);">{{ a.qty }}</td>
+            <td style="color:var(--muted);font-size:12px;">{{ a.admin or '—' }}</td>
+            <td style="color:var(--muted);font-size:11px;">{{ a.allocated_at }}</td>
+            <td>
+              <form method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="delete"/>
+                <input type="hidden" name="allocation_id" value="{{ a.id }}"/>
+                <button type="submit" class="delete-btn" onclick="return confirm('Remove this allocation?')">🗑</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><div class="eicon">🗃️</div><p>No allocations yet. Link resources to rescue requests above.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

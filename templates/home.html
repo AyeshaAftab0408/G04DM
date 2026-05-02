@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Dashboard — GO4DM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red: #e63312;
+    --orange: #ff6b1a;
+    --amber: #ffaa00;
+    --dark: #0a0a0a;
+    --panel: #111111;
+    --panel2: #161616;
+    --border: #1e1e1e;
+    --border2: #252525;
+    --text: #f0f0f0;
+    --muted: #555;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(230,51,18,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(230,51,18,0.035) 1px, transparent 1px);
+    background-size: 60px 60px; pointer-events: none; z-index: 0;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 220px; background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 40;
+  }
+  .sidebar-brand {
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand a {
+    font-family: 'Bebas Neue', sans-serif; font-size: 26px;
+    letter-spacing: 0.08em; color: #fff; text-decoration: none;
+    display: block;
+  }
+  .sidebar-brand a span { color: var(--red); }
+  .sidebar-brand small {
+    display: block; font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); margin-top: 2px;
+  }
+  .sidebar-role {
+    margin: 12px 16px;
+    background: rgba(230,51,18,0.12); border: 1px solid rgba(230,51,18,0.2);
+    border-radius: 4px; padding: 6px 12px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--red);
+    text-align: center;
+  }
+  .nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-section-label {
+    padding: 0 20px 8px;
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 0.15em; text-transform: uppercase; color: #333;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px; color: #666; text-decoration: none;
+    font-size: 13px; font-weight: 500;
+    transition: all 0.15s; position: relative;
+  }
+  .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-link.active { color: #fff; background: rgba(230,51,18,0.08); }
+  .nav-link.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--red); }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+  .sidebar-footer {
+    margin-top: auto; padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .back-home {
+    display: block; text-align: center;
+    background: var(--panel2); border: 1px solid var(--border2);
+    color: var(--muted); font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 8px; border-radius: 4px; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .back-home:hover { color: var(--text); border-color: #333; }
+
+  /* MAIN */
+  .main { margin-left: 220px; min-height: 100vh; position: relative; z-index: 1; padding-top: 0; }
+
+  /* TOP BAR */
+  .topbar {
+    height: 60px; background: rgba(10,10,10,0.8); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 36px; position: sticky; top: 0; z-index: 30;
+  }
+  .topbar-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px;
+    letter-spacing: 0.1em; color: #888;
+  }
+  .topbar-title span { color: #fff; }
+  .live-indicator {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.1em; color: var(--muted);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .dot.green { background: #00c97a; box-shadow: 0 0 6px #00c97a; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* CONTENT */
+  .content { padding: 20px 36px 36px; }
+
+  .page-heading { margin-bottom: 36px; }
+  .page-heading h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 56px); letter-spacing: 0.04em; color: #fff; line-height: 0.9;
+  }
+  .page-heading h1 span { color: var(--red); }
+  .page-heading p { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  /* STAT CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 40px;
+  }
+  .stat-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 24px 20px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .stat-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--c, var(--border));
+  }
+  .stat-card.c-red   { --c: var(--red); }
+  .stat-card.c-amber { --c: var(--amber); }
+  .stat-card.c-green { --c: #00c97a; }
+  .stat-card.c-blue  { --c: #1a8cff; }
+  .stat-card.c-purple{ --c: #a855f7; }
+  .stat-card.c-orange{ --c: var(--orange); }
+
+  .stat-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1; letter-spacing: -1px; color: #fff; }
+  .stat-icon { position: absolute; bottom: 16px; right: 16px; font-size: 28px; opacity: 0.15; }
+
+  /* ACTION GRID */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px;
+    letter-spacing: 0.08em; color: #888; margin-bottom: 20px;
+  }
+  .section-title span { color: #fff; }
+
+  .actions-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .action-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 24px;
+    text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .action-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--c, var(--border));
+    transform: scaleY(0); transform-origin: bottom;
+    transition: transform 0.3s ease;
+  }
+  .action-card:hover { border-color: var(--c, #333); transform: translateX(4px); }
+  .action-card:hover::before { transform: scaleY(1); }
+
+  .action-card.c-red    { --c: var(--red); }
+  .action-card.c-amber  { --c: var(--amber); }
+  .action-card.c-green  { --c: #00c97a; }
+  .action-card.c-blue   { --c: #1a8cff; }
+  .action-card.c-purple { --c: #a855f7; }
+  .action-card.c-orange { --c: var(--orange); }
+
+  .action-icon { font-size: 28px; }
+  .action-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px;
+    letter-spacing: 0.05em; color: #fff;
+  }
+  .action-desc { font-size: 12px; color: #666; line-height: 1.5; }
+  .action-arrow {
+    margin-top: auto; font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--c, var(--muted));
+    display: flex; align-items: center; gap: 6px;
+  }
+  .action-arrow span { transition: transform 0.2s; display: inline-block; }
+  .action-card:hover .action-arrow span { transform: translateX(4px); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="/admin_dashboard">GO4DM</a>
+    <small>Disaster Management</small>
+  </div>
+  <div class="sidebar-role">🛡 Admin Access</div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Operations</div>
+    <a href="/admin_dashboard" class="nav-link active"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="/queue" class="nav-link"><span class="nav-icon">🚨</span> Rescue Queue</a>
+    <a href="/assignments" class="nav-link"><span class="nav-icon">📋</span> Assign Teams</a>
+    <a href="/allocations" class="nav-link"><span class="nav-icon">📦</span> Allocate Resources</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Management</div>
+    <a href="/admin" class="nav-link"><span class="nav-icon">🛡</span> Admins</a>
+    <a href="/array" class="nav-link"><span class="nav-icon">👥</span> Citizens</a>
+    <a href="/stack" class="nav-link"><span class="nav-icon">🏥</span> Resources</a>
+    <a href="/teams" class="nav-link"><span class="nav-icon">🚑</span> Teams</a>
+    <a href="/linkedlist" class="nav-link"><span class="nav-icon">🔗</span> Volunteers</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Analytics</div>
+    <a href="/views" class="nav-link"><span class="nav-icon">🔍</span> Database Views</a>
+  </div>
+
+  <div class="sidebar-footer">
+    <a href="/" class="back-home">← Back to Home</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">ADMIN <span>DASHBOARD</span></span>
+    <div class="live-indicator"><span class="dot green"></span> System Live</div>
+  </div>
+
+  <div class="content">
+    <div class="page-heading">
+      <h1>OPERATIONS <span>CENTER</span></h1>
+      <p>Real-time overview of the GO4DM disaster management system</p>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card c-red">
+        <div class="stat-label">Pending Rescues</div>
+        <div class="stat-value">{{ summary.pending_rescues }}</div>
+        <div class="stat-icon">🆘</div>
+      </div>
+      <div class="stat-card c-amber">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value">{{ summary.inprogress }}</div>
+        <div class="stat-icon">⚡</div>
+      </div>
+      <div class="stat-card c-green">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value">{{ summary.completed_rescues }}</div>
+        <div class="stat-icon">✓</div>
+      </div>
+      <div class="stat-card c-blue">
+        <div class="stat-label">Citizens</div>
+        <div class="stat-value">{{ summary.citizens }}</div>
+        <div class="stat-icon">👥</div>
+      </div>
+      <div class="stat-card c-orange">
+        <div class="stat-label">Rescue Teams</div>
+        <div class="stat-value">{{ summary.teams }}</div>
+        <div class="stat-icon">🚑</div>
+      </div>
+      <div class="stat-card c-purple">
+        <div class="stat-label">Resources</div>
+        <div class="stat-value">{{ summary.resources }}</div>
+        <div class="stat-icon">📦</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Admins</div>
+        <div class="stat-value">{{ summary.admins }}</div>
+        <div class="stat-icon">🛡</div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="section-title">QUICK <span>ACTIONS</span></div>
+    <div class="actions-grid">
+      <a href="/queue" class="action-card c-red">
+        <div class="action-icon">🚨</div>
+        <div class="action-title">Rescue Queue</div>
+        <div class="action-desc">View pending requests, enqueue new ones, and manage the FIFO rescue pipeline.</div>
+        <div class="action-arrow">Manage <span>→</span></div>
+      </a>
+      <a href="/assignments" class="action-card c-amber">
+        <div class="action-icon">📋</div>
+        <div class="action-title">Assign Teams</div>
+        <div class="action-desc">Assign rescue teams to active requests and coordinate field response.</div>
+        <div class="action-arrow">Assign <span>→</span></div>
+      </a>
+      <a href="/allocations" class="action-card c-orange">
+        <div class="action-icon">📦</div>
+        <div class="action-title">Allocate Resources</div>
+        <div class="action-desc">Distribute hospitals, shelters, and essentials to active rescue operations.</div>
+        <div class="action-arrow">Allocate <span>→</span></div>
+      </a>
+      <a href="/admin" class="action-card c-purple">
+        <div class="action-icon">🛡</div>
+        <div class="action-title">Manage Admins</div>
+        <div class="action-desc">Add or remove admin accounts with full system access.</div>
+        <div class="action-arrow">Manage <span>→</span></div>
+      </a>
+      <a href="/stack" class="action-card c-green">
+        <div class="action-icon">🏥</div>
+        <div class="action-title">Resources</div>
+        <div class="action-desc">Track and manage all rescue resources — hospitals, shelters, supplies.</div>
+        <div class="action-arrow">View <span>→</span></div>
+      </a>
+      <a href="/teams" class="action-card c-blue">
+        <div class="action-icon">🚑</div>
+        <div class="action-title">All Teams</div>
+        <div class="action-desc">View and manage all NGO and volunteer rescue teams in the system.</div>
+        <div class="action-arrow">View <span>→</span></div>
+      </a>
+      <a href="/array" class="action-card c-blue">
+        <div class="action-icon">👥</div>
+        <div class="action-title">Citizens</div>
+        <div class="action-desc">Full citizen database — add, update, or remove citizen records.</div>
+        <div class="action-arrow">Manage <span>→</span></div>
+      </a>
+      <a href="/views" class="action-card">
+        <div class="action-icon">🔍</div>
+        <div class="action-title">Database Views</div>
+        <div class="action-desc">Explore all database views — requests, completions, allocations, assignments.</div>
+        <div class="action-arrow">Explore <span>→</span></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

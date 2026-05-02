@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GO4DM — Admins</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --dark:#0d1117;
+      --card:#161b22;
+      --border:#30363d;
+      --text:#e6edf3;
+      --muted:#8b949e;
+      --orange:#f4a261;
+      --red:#e63946;
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      background:var(--dark);
+      color:var(--text);
+      font-family:'DM Sans',sans-serif;
+    }
+
+    /* SIDEBAR (shared file controls it) */
+    .sidebar{
+      position:fixed;
+      left:0;
+      top:0;
+      bottom:0;
+      width:220px;
+      background:var(--card);
+      border-right:1px solid var(--border);
+      display:flex;
+      flex-direction:column;
+    }
+
+    .sidebar-brand{
+      padding:24px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .sidebar-brand a{
+      font-size:24px;
+      color:var(--red);
+      text-decoration:none;
+      font-weight:bold;
+    }
+
+    .sidebar-role{
+      padding:10px 20px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .nav-section{
+      padding:10px 0;
+    }
+
+    .nav-section-label{
+      padding:8px 20px;
+      font-size:10px;
+      color:var(--muted);
+      text-transform:uppercase;
+    }
+
+    .nav-link{
+      display:flex;
+      gap:10px;
+      padding:10px 20px;
+      color:var(--muted);
+      text-decoration:none;
+      font-size:13px;
+    }
+
+    .nav-link.active{
+      color:var(--red);
+      background:rgba(230,57,70,0.1);
+    }
+
+    .sidebar-footer{
+      margin-top:auto;
+      padding:20px;
+    }
+
+    .back-home{
+      color:var(--muted);
+      text-decoration:none;
+      font-size:12px;
+    }
+
+    /* MAIN CONTENT */
+    .main{
+      margin-left:220px;
+      padding:36px;
+    }
+
+    .page-header h1{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:40px;
+      letter-spacing:3px;
+    }
+
+    .page-header p{
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .content-grid{
+      display:grid;
+      grid-template-columns:300px 1fr;
+      gap:22px;
+      margin-top:20px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:22px;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      margin-top:6px;
+      margin-bottom:12px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:var(--dark);
+      color:var(--text);
+    }
+
+    button{
+      width:100%;
+      padding:10px;
+      background:var(--orange);
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    th, td{
+      padding:10px;
+      border-bottom:1px solid var(--border);
+      text-align:left;
+    }
+
+    th{
+      color:var(--muted);
+      font-size:12px;
+    }
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand a span{color:#e63312;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#333;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+  .main{margin-left:220px;padding:20px 36px 36px;}
+
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="/admin_dashboard">GO4DM</a>
+    <small>Disaster Management</small>
+  </div>
+  <div class="sidebar-role">🛡 Admin Access</div>
+  <div class="nav-section">
+    <div class="nav-section-label">Operations</div>
+    <a href="/admin_dashboard" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="/queue" class="nav-link"><span class="nav-icon">🚨</span> Rescue Queue</a>
+    <a href="/assignments" class="nav-link"><span class="nav-icon">📋</span> Assign Teams</a>
+    <a href="/allocations" class="nav-link"><span class="nav-icon">📦</span> Allocate Resources</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Management</div>
+    <a href="/admin" class="nav-link active"><span class="nav-icon">🛡</span> Admins</a>
+    <a href="/array" class="nav-link"><span class="nav-icon">👥</span> Citizens</a>
+    <a href="/stack" class="nav-link"><span class="nav-icon">🏥</span> Resources</a>
+    <a href="/teams" class="nav-link"><span class="nav-icon">🚑</span> Teams</a>
+    <a href="/linkedlist" class="nav-link"><span class="nav-icon">🔗</span> Volunteers</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Analytics</div>
+    <a href="/views" class="nav-link"><span class="nav-icon">🔍</span> Database Views</a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="/" class="back-home">← Back to Home</a>
+  </div>
+</aside>
+
+<!-- ✅ IMPORTANT: sidebar is included properly -->
+{% set active_page = 'admin' %}
+{% include 'admin_nav.html' %}
+
+<div class="main">
+
+  <div class="page-header">
+    <h1>🛡 Admin Management</h1>
+    <p>Manage system administrators</p>
+  </div>
+
+  <div class="content-grid">
+
+    <!-- FORM -->
+    <div class="card">
+      <h3>Add Admin</h3>
+
+      <form method="POST">
+        <input type="hidden" name="action" value="add"/>
+
+        <label>Name</label>
+        <input type="text" name="name" required/>
+
+        <label>Email</label>
+        <input type="email" name="email" required/>
+
+        <label>Phone</label>
+        <input type="text" name="phone"/>
+
+        <button type="submit">Add Admin</button>
+      </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+      <h3>All Admins</h3>
+
+      {% if admins %}
+      <table>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+        </tr>
+
+        {% for a in admins %}
+        <tr>
+          <td>#{{ a.id }}</td>
+          <td>{{ a.name }}</td>
+          <td>{{ a.email }}</td>
+          <td>{{ a.phone }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+
+      {% else %}
+      <p style="color:#8b949e;">No admins found.</p>
+      {% endif %}
+
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

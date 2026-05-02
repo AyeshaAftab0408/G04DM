@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GO4DM — Database Views</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--red:#e63946;--orange:#f4a261;--dark:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--blue:#58a6ff;--purple:#bc8cff;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+    /* SIDEBAR */
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+    .sidebar-logo{padding:26px 22px 18px;border-bottom:1px solid var(--border);}
+    .sidebar-logo span{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--red);}
+    .sidebar-logo p{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:1px;text-transform:uppercase;}
+    .nav-links{padding:14px 10px;flex:1;overflow-y:auto;}
+    .nav-section{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:10px 12px 6px;}
+    .nav-links a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:all 0.2s;margin-bottom:2px;}
+    .nav-links a:hover,.nav-links a.active{background:rgba(230,57,70,0.12);color:var(--text);}
+    .nav-links a.active{color:var(--red);}
+    .nav-links a .icon{font-size:16px;width:20px;text-align:center;}
+
+    /* MAIN */
+    .main{margin-left:220px;padding:36px;}
+    .page-header{margin-bottom:10px;}
+    .page-header h1{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:3px;line-height:1;}
+    .page-header p{color:var(--muted);margin-top:5px;font-size:13px;}
+
+    /* INFO BANNER */
+    .info-banner{background:linear-gradient(135deg,rgba(88,166,255,0.08),rgba(188,140,255,0.06));border:1px solid rgba(88,166,255,0.2);border-radius:12px;padding:13px 18px;display:flex;align-items:center;gap:12px;margin-bottom:28px;margin-top:16px;}
+    .info-banner .iicon{font-size:20px;}
+    .info-banner p{font-size:12px;color:var(--muted);}
+    .info-banner strong{color:var(--blue);}
+
+    /* TAB NAV */
+    .tab-nav{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;}
+    .tab-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:7px;}
+    .tab-btn:hover{border-color:var(--blue);color:var(--text);}
+    .tab-btn.active{background:rgba(88,166,255,0.12);border-color:var(--blue);color:var(--blue);}
+    .tab-btn .tcount{background:rgba(88,166,255,0.2);color:var(--blue);padding:1px 7px;border-radius:10px;font-size:10px;}
+    .tab-btn.active .tcount{background:var(--blue);color:#0d1117;}
+
+    /* VIEW PANELS */
+    .view-panel{display:none;}
+    .view-panel.active{display:block;}
+
+    /* VIEW CARD */
+    .view-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px;}
+    .view-card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .view-card-header h2{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;display:flex;align-items:center;gap:10px;}
+    .view-name{font-family:monospace;font-size:12px;color:var(--blue);background:rgba(88,166,255,0.1);border:1px solid rgba(88,166,255,0.2);padding:3px 10px;border-radius:6px;}
+    .record-count{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+    .rc-blue{background:rgba(88,166,255,0.15);color:var(--blue);border:1px solid rgba(88,166,255,0.3);}
+    .rc-green{background:rgba(63,185,80,0.15);color:var(--green);border:1px solid rgba(63,185,80,0.3);}
+    .rc-orange{background:rgba(244,162,97,0.15);color:var(--orange);border:1px solid rgba(244,162,97,0.3);}
+    .rc-purple{background:rgba(188,140,255,0.15);color:var(--purple);border:1px solid rgba(188,140,255,0.3);}
+    .rc-red{background:rgba(230,57,70,0.15);color:var(--red);border:1px solid rgba(230,57,70,0.3);}
+
+    /* TABLE */
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;min-width:600px;}
+    th{padding:10px 18px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;}
+    th.view-col{color:var(--blue);}
+    td{padding:12px 18px;font-size:13px;border-bottom:1px solid rgba(48,54,61,0.4);white-space:nowrap;}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(255,255,255,0.02);}
+
+    /* PILLS */
+    .pill{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+    .pill-green{background:rgba(63,185,80,0.15);color:var(--green);border:1px solid rgba(63,185,80,0.3);}
+    .pill-orange{background:rgba(244,162,97,0.15);color:var(--orange);border:1px solid rgba(244,162,97,0.3);}
+    .pill-red{background:rgba(230,57,70,0.15);color:var(--red);border:1px solid rgba(230,57,70,0.3);}
+    .pill-blue{background:rgba(88,166,255,0.15);color:var(--blue);border:1px solid rgba(88,166,255,0.3);}
+    .pill-purple{background:rgba(188,140,255,0.15);color:var(--purple);border:1px solid rgba(188,140,255,0.3);}
+
+    /* EMPTY */
+    .empty-state{padding:36px;text-align:center;color:var(--muted);}
+    .empty-state .eicon{font-size:32px;margin-bottom:8px;}
+    .empty-state p{font-size:13px;}
+
+    /* REFRESH */
+    .refresh-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;background:rgba(63,185,80,0.1);border:1px solid rgba(63,185,80,0.3);border-radius:8px;color:var(--green);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;text-decoration:none;transition:all 0.2s;cursor:pointer;}
+    .refresh-btn:hover{background:rgba(63,185,80,0.2);}
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand a span{color:#e63312;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#333;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+  .main{margin-left:220px;padding:20px 36px 36px;}
+
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="/admin_dashboard">GO4DM</a>
+    <small>Disaster Management</small>
+  </div>
+  <div class="sidebar-role">🛡 Admin Access</div>
+  <div class="nav-section">
+    <div class="nav-section-label">Operations</div>
+    <a href="/admin_dashboard" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="/queue" class="nav-link"><span class="nav-icon">🚨</span> Rescue Queue</a>
+    <a href="/assignments" class="nav-link"><span class="nav-icon">📋</span> Assign Teams</a>
+    <a href="/allocations" class="nav-link"><span class="nav-icon">📦</span> Allocate Resources</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Management</div>
+    <a href="/admin" class="nav-link"><span class="nav-icon">🛡</span> Admins</a>
+    <a href="/array" class="nav-link"><span class="nav-icon">👥</span> Citizens</a>
+    <a href="/stack" class="nav-link"><span class="nav-icon">🏥</span> Resources</a>
+    <a href="/teams" class="nav-link"><span class="nav-icon">🚑</span> Teams</a>
+    <a href="/linkedlist" class="nav-link"><span class="nav-icon">🔗</span> Volunteers</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Analytics</div>
+    <a href="/views" class="nav-link active"><span class="nav-icon">🔍</span> Database Views</a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="/" class="back-home">← Back to Home</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-header">
+    <h1>🗄️ Database Views</h1>
+    <p>Live read-only snapshots — automatically reflect all inserts, updates and deletes</p>
+  </div>
+
+  <div class="info-banner">
+    <div class="iicon">💡</div>
+    <p><strong>How views work:</strong> These are Oracle SQL views backed directly by your tables. Every time you add, update or delete a record anywhere in the app, refreshing this page shows the latest data instantly — no extra steps needed.</p>
+  </div>
+
+  <!-- TAB NAVIGATION -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('citizens', this)">
+      👥 Citizens <span class="tcount">{{ v_citizen|length }}</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">
+      📦 Resources <span class="tcount">{{ v_resources|length }}</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('requests', this)">
+      🚨 Rescue Requests <span class="tcount">{{ v_requests|length }}</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('completed', this)">
+      ✅ Completed <span class="tcount">{{ v_completed|length }}</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('assignments', this)">
+      📋 Assignments <span class="tcount">{{ v_assignments|length }}</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('allocations', this)">
+      🗃️ Allocations <span class="tcount">{{ v_allocations|length }}</span>
+    </button>
+  </div>
+
+  <!-- CITIZENS VIEW -->
+  <div class="view-panel active" id="panel-citizens">
+    <div class="view-card">
+      <div class="view-card-header">
+        <h2>👥 Citizens <span class="view-name">v_citizen</span></h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="record-count rc-blue">{{ v_citizen|length }} records</span>
+          <a href="/views" class="refresh-btn">🔄 Refresh</a>
+        </div>
+      </div>
+      {% if v_citizen %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="view-col">citizen_id</th>
+              <th class="view-col">name</th>
+              <th class="view-col">cnic</th>
+              <th class="view-col">dob</th>
+              <th class="view-col">location</th>
+              <th class="view-col">phone</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in v_citizen %}
+            <tr>
+              <td style="color:var(--muted);font-size:11px;font-family:monospace;">{{ r.id }}</td>
+              <td style="font-weight:600;">{{ r.name }}</td>
+              <td style="font-family:monospace;font-size:12px;color:var(--muted);">{{ r.cnic }}</td>
+              <td style="color:var(--muted);">{{ r.dob }}</td>
+              <td>📍 {{ r.location }}</td>
+              <td style="color:var(--muted);">{{ r.phone or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="eicon">👥</div><p>No citizens yet. Add one from the Citizens page.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- RESOURCES VIEW -->
+  <div class="view-panel" id="panel-resources">
+    <div class="view-card">
+      <div class="view-card-header">
+        <h2>📦 Resources <span class="view-name">v_resources</span></h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="record-count rc-green">{{ v_resources|length }} records</span>
+          <a href="/views" class="refresh-btn">🔄 Refresh</a>
+        </div>
+      </div>
+      {% if v_resources %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="view-col">resource_id</th>
+              <th class="view-col">name</th>
+              <th class="view-col">location</th>
+              <th class="view-col">resource_type</th>
+              <th class="view-col">status</th>
+              <th class="view-col">quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in v_resources %}
+            <tr>
+              <td style="color:var(--muted);font-size:11px;font-family:monospace;">{{ r.id }}</td>
+              <td style="font-weight:600;">{{ r.name }}</td>
+              <td>📍 {{ r.location }}</td>
+              <td><span class="pill pill-blue">{{ r.type }}</span></td>
+              <td>
+                {% if r.status == 'available' %}<span class="pill pill-green">{{ r.status }}</span>
+                {% elif r.status == 'allocated' %}<span class="pill pill-orange">{{ r.status }}</span>
+                {% else %}<span class="pill pill-red">{{ r.status }}</span>{% endif %}
+              </td>
+              <td style="color:var(--purple);font-weight:600;">{{ r.qty }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="eicon">📦</div><p>No resources yet. Add one from the Resources page.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- RESCUE REQUESTS VIEW -->
+  <div class="view-panel" id="panel-requests">
+    <div class="view-card">
+      <div class="view-card-header">
+        <h2>🚨 Rescue Requests <span class="view-name">v_rescue_request</span></h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="record-count rc-red">{{ v_requests|length }} records</span>
+          <a href="/views" class="refresh-btn">🔄 Refresh</a>
+        </div>
+      </div>
+      {% if v_requests %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="view-col">request_id</th>
+              <th class="view-col">citizen_name</th>
+              <th class="view-col">location</th>
+              <th class="view-col">disaster</th>
+              <th class="view-col">status</th>
+              <th class="view-col">priority</th>
+              <th class="view-col">created_at</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in v_requests %}
+            <tr>
+              <td style="color:var(--muted);font-size:11px;font-family:monospace;">{{ r.id }}</td>
+              <td style="font-weight:600;">{{ r.citizen }}</td>
+              <td>📍 {{ r.location }}</td>
+              <td>{{ r.disaster }}</td>
+              <td>
+                {% if r.status == 'pending' %}<span class="pill pill-orange">{{ r.status }}</span>
+                {% elif r.status == 'in_progress' %}<span class="pill pill-blue">{{ r.status }}</span>
+                {% elif r.status == 'completed' %}<span class="pill pill-green">{{ r.status }}</span>
+                {% else %}<span class="pill pill-red">{{ r.status }}</span>{% endif %}
+              </td>
+              <td>
+                {% if r.priority == 'critical' %}<span class="pill pill-red">{{ r.priority }}</span>
+                {% elif r.priority == 'high' %}<span class="pill pill-orange">{{ r.priority }}</span>
+                {% elif r.priority == 'medium' %}<span class="pill pill-blue">{{ r.priority }}</span>
+                {% else %}<span class="pill pill-green">{{ r.priority }}</span>{% endif %}
+              </td>
+              <td style="color:var(--muted);font-size:12px;">{{ r.created_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="eicon">🚨</div><p>No rescue requests yet. Add one from the Queue page.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- COMPLETED RESCUES VIEW -->
+  <div class="view-panel" id="panel-completed">
+    <div class="view-card">
+      <div class="view-card-header">
+        <h2>✅ Completed Rescues <span class="view-name">v_completed_rescue</span></h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="record-count rc-green">{{ v_completed|length }} records</span>
+          <a href="/views" class="refresh-btn">🔄 Refresh</a>
+        </div>
+      </div>
+      {% if v_completed %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="view-col">rescue_id</th>
+              <th class="view-col">citizen_name</th>
+              <th class="view-col">disaster</th>
+              <th class="view-col">location</th>
+              <th class="view-col">outcome</th>
+              <th class="view-col">completion_time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in v_completed %}
+            <tr>
+              <td style="color:var(--muted);font-size:11px;font-family:monospace;">{{ r.id }}</td>
+              <td style="font-weight:600;">{{ r.citizen }}</td>
+              <td>{{ r.disaster }}</td>
+              <td>📍 {{ r.location }}</td>
+              <td style="color:var(--green);font-size:12px;">{{ r.outcome or '—' }}</td>
+              <td style="color:var(--muted);font-size:12px;">{{ r.time }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="eicon">✅</div><p>No completed rescues yet. Dequeue a request from the Queue page.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ASSIGNMENTS VIEW -->
+  <div class="view-panel" id="panel-assignments">
+    <div class="view-card">
+      <div class="view-card-header">
+        <h2>📋 Team Assignments <span class="view-name">v_team_assignment</span></h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="record-count rc-purple">{{ v_assignments|length }} records</span>
+          <a href="/views" class="refresh-btn">🔄 Refresh</a>
+        </div>
+      </div>
+      {% if v_assignments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="view-col">assignment_id</th>
+              <th class="view-col">citizen</th>
+              <th class="view-col">disaster</th>
+              <th class="view-col">team_name</th>
+              <th class="view-col">team_type</th>
+              <th class="view-col">admin_name</th>
+              <th class="view-col">assigned_at</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in v_assignments %}
+            <tr>
+              <td style="color:var(--muted);font-size:11px;font-family:monospace;">{{ r.id }}</td>
+              <td style="font-weight:600;">{{ r.citizen }}</td>
+              <td>{{ r.disaster }}</td>
+              <td style="font-weight:600;">{{ r.team }}</td>
+              <td>
+                {% if r.type == 'NGO' %}<span class="pill pill-blue">NGO</span>
+                {% else %}<span class="pill pill-purple">Volunteer</span>{% endif %}
+              </td>
+              <td style="color:var(--muted);">{{ r.admin or '—' }}</td>
+              <td style="color:var(--muted);font-size:12px;">{{ r.at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="eicon">📋</div><p>No assignments yet. Assign teams from the Assignments page.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ALLOCATIONS VIEW -->
+  <div class="view-panel" id="panel-allocations">
+    <div class="view-card">
+      <div class="view-card-header">
+        <h2>🗃️ Resource Allocations <span class="view-name">v_resource_allocation</span></h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="record-count rc-orange">{{ v_allocations|length }} records</span>
+          <a href="/views" class="refresh-btn">🔄 Refresh</a>
+        </div>
+      </div>
+      {% if v_allocations %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="view-col">allocation_id</th>
+              <th class="view-col">citizen</th>
+              <th class="view-col">disaster</th>
+              <th class="view-col">resource_name</th>
+              <th class="view-col">resource_type</th>
+              <th class="view-col">quantity_used</th>
+              <th class="view-col">admin_name</th>
+              <th class="view-col">allocated_at</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in v_allocations %}
+            <tr>
+              <td style="color:var(--muted);font-size:11px;font-family:monospace;">{{ r.id }}</td>
+              <td style="font-weight:600;">{{ r.citizen }}</td>
+              <td>{{ r.disaster }}</td>
+              <td style="font-weight:600;">{{ r.resource }}</td>
+              <td><span class="pill pill-green">{{ r.type }}</span></td>
+              <td style="color:var(--purple);font-weight:600;">{{ r.qty }}</td>
+              <td style="color:var(--muted);">{{ r.admin or '—' }}</td>
+              <td style="color:var(--muted);font-size:12px;">{{ r.at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="eicon">🗃️</div><p>No allocations yet. Allocate resources from the Allocations page.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

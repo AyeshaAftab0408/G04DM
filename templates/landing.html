@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GO4DM — Disaster Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red: #e63312;
+    --orange: #ff6b1a;
+    --amber: #ffaa00;
+    --dark: #0a0a0a;
+    --panel: #111111;
+    --border: #1e1e1e;
+    --text: #f0f0f0;
+    --muted: #666;
+    --citizen: #1a8cff;
+    --team: #00c97a;
+    --admin: #e63312;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 100%; }
+  body {
+    min-height: 100vh;
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(230,51,18,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(230,51,18,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Radial glow */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(230,51,18,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  /* Alert bar */
+  .alert-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: var(--red);
+    color: #fff;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .alert-bar::before { content: '⚠ LIVE'; font-weight: 600; white-space: nowrap; }
+  .ticker-wrap { flex: 1; overflow: hidden; }
+  .ticker {
+    display: inline-block;
+    white-space: nowrap;
+    animation: ticker 22s linear infinite;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* Logo / Header */
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+    margin-top: 32px;
+  }
+  .logo-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .logo-icon {
+    width: 52px; height: 52px;
+    background: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 9vw, 96px);
+    letter-spacing: 0.04em;
+    line-height: 0.9;
+    color: #fff;
+  }
+  h1 span { color: var(--red); }
+  .tagline {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 12px;
+  }
+
+  /* Status indicators */
+  .status-row {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-bottom: 64px;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .dot.green { background: #00c97a; box-shadow: 0 0 6px #00c97a; }
+  .dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); animation-delay: 0.5s; }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation-delay: 1s; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ROLE CARDS */
+  .question {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(18px, 3vw, 26px);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 960px;
+    width: 100%;
+  }
+
+  .card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 36px 28px 32px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(.175,.885,.32,1.275), border-color 0.2s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px var(--glow);
+  }
+  .card:hover::before { transform: scaleX(1); }
+
+  .card.citizen { --accent: var(--citizen); --glow: rgba(26,140,255,0.15); }
+  .card.team    { --accent: var(--team);    --glow: rgba(0,201,122,0.15); }
+  .card.admin   { --accent: var(--admin);   --glow: rgba(230,51,18,0.15); }
+
+  .card-icon {
+    width: 56px; height: 56px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    margin-bottom: 4px;
+  }
+  .card-role {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.06em;
+    color: #fff;
+    line-height: 1;
+  }
+  .card-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #888;
+    flex: 1;
+  }
+  .card-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .card-features li {
+    font-size: 12px;
+    color: #777;
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-features li::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .card-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+  }
+  .card-cta span { transition: transform 0.2s; display: inline-block; }
+  .card:hover .card-cta span { transform: translateX(4px); }
+
+  /* Number badge */
+  .card-num {
+    position: absolute;
+    top: 16px; right: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    letter-spacing: -2px;
+    user-select: none;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 64px;
+    text-align: center;
+    font-size: 11px;
+    color: #333;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 768px) {
+    .cards { grid-template-columns: 1fr; max-width: 400px; }
+    .status-row { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="alert-bar">
+  <div class="ticker-wrap">
+    <span class="ticker">SYSTEM ACTIVE — Disaster Management System Online &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; All units on standby &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Report emergencies immediately &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; GO4DM v2.0 — Role-Based Access Control Enabled</span>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <header class="header">
+    <div class="logo-line">
+      <div class="logo-icon">🆘</div>
+    </div>
+    <h1 style="color: red;">GO4DM</h1>
+    <p class="tagline">Disaster Management System</p>
+  </header>
+
+  <div class="status-row">
+    <div class="stat-pill"><span class="dot green"></span> System Online</div>
+    <div class="stat-pill"><span class="dot red"></span> Emergency Active</div>
+    <div class="stat-pill"><span class="dot amber"></span> Teams Deployed</div>
+  </div>
+
+  <p class="question">Select your role to continue</p>
+
+  <div class="cards">
+
+    <!-- CITIZEN -->
+    <a href="/citizen" class="card citizen">
+      <div class="card-num">01</div>
+      <div class="card-icon">👤</div>
+      <div class="card-role">Citizen</div>
+      <p class="card-desc">Register yourself and request emergency rescue assistance from our response teams.</p>
+      <ul class="card-features">
+        <li>Register as a citizen</li>
+        <li>Submit rescue request</li>
+        <li>Track your request status</li>
+      </ul>
+      <div class="card-cta">Enter Portal <span>→</span></div>
+    </a>
+
+    <!-- RESCUE TEAM -->
+    <a href="/team_portal" class="card team">
+      <div class="card-num">02</div>
+      <div class="card-icon">🚑</div>
+      <div class="card-role">Rescue Team</div>
+      <p class="card-desc">Sign up as a volunteer or NGO rescue unit, and view your assigned field operations.</p>
+      <ul class="card-features">
+        <li>Register as Volunteer / NGO</li>
+        <li>View assigned missions</li>
+        <li>Mark tasks as completed</li>
+      </ul>
+      <div class="card-cta">Enter Portal <span>→</span></div>
+    </a>
+
+    <!-- ADMIN -->
+    <a href="/admin_dashboard" class="card admin">
+      <div class="card-num">03</div>
+      <div class="card-icon">🛡</div>
+      <div class="card-role">Admin</div>
+      <p class="card-desc">Full system control — manage all operations, resources, teams and the complete database.</p>
+      <ul class="card-features">
+        <li>Operations dashboard</li>
+        <li>Resource & team management</li>
+        <li>Database views & analytics</li>
+        <li>Admin registration</li>
+      </ul>
+      <div class="card-cta">Enter Dashboard <span>→</span></div>
+    </a>
+
+  </div>
+
+  <footer class="footer">
+    GO4DM Disaster Management System &nbsp;·&nbsp; Database-Backed Response Network &nbsp;·&nbsp; v2.0
+  </footer>
+
+</div>
+
+</body>
+</html>

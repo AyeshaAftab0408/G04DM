@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GO4DM — Rescue Queue</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --red: #e63946; --orange: #f4a261; --dark: #0d1117;
+      --card: #161b22; --border: #30363d; --text: #e6edf3;
+      --muted: #8b949e; --green: #3fb950; --blue: #58a6ff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; width: 220px;
+      background: var(--card); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 100;
+    }
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border); }
+    .sidebar-logo span { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; color: var(--red); }
+    .sidebar-logo p { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+    .nav-links { padding: 16px 12px; flex: 1; }
+    .nav-links a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 8px; color: var(--muted);
+      text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: all 0.2s; margin-bottom: 4px;
+    }
+    .nav-links a:hover, .nav-links a.active { background: rgba(230,57,70,0.12); color: var(--text); }
+    .nav-links a.active { color: var(--red); }
+    .nav-links a .icon { font-size: 18px; width: 22px; text-align: center; }
+
+    .main { margin-left: 220px; padding: 40px; }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 3px; line-height: 1; }
+    .page-header p { color: var(--muted); margin-top: 6px; font-size: 14px; }
+
+    .top-row { display: grid; grid-template-columns: 340px 1fr; gap: 24px; margin-bottom: 24px; align-items: start; }
+
+    .form-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+    }
+    .form-card h2 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; color: var(--red); margin-bottom: 20px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; background: var(--dark); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--red); }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--red); color: white; margin-bottom: 10px; }
+    .btn-primary:hover { background: #c1121f; }
+    .btn-dequeue { background: rgba(244,162,97,0.15); color: var(--orange); border: 1px solid rgba(244,162,97,0.3); }
+    .btn-dequeue:hover { background: rgba(244,162,97,0.25); }
+
+    /* QUEUE LIST */
+    .queue-panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .panel-header {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; }
+    .badge-orange { background: rgba(244,162,97,0.15); color: var(--orange); border: 1px solid rgba(244,162,97,0.3); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-green { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+    .queue-item {
+      padding: 16px 22px; border-bottom: 1px solid rgba(48,54,61,0.5);
+      display: flex; align-items: center; gap: 16px;
+      transition: background 0.2s;
+    }
+    .queue-item:hover { background: rgba(255,255,255,0.02); }
+    .queue-item:last-child { border-bottom: none; }
+    .queue-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(230,57,70,0.15); color: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
+      border: 1px solid rgba(230,57,70,0.3);
+    }
+    .queue-info { flex: 1; }
+    .queue-info .qname { font-weight: 600; font-size: 14px; }
+    .queue-info .qdetails { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .disaster-tag {
+      background: rgba(230,57,70,0.1); color: var(--red);
+      padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(230,57,70,0.2);
+    }
+
+    /* COMPLETED TABLE */
+    .completed-section { margin-top: 24px; }
+    .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .table-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 12px 20px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    td { padding: 13px 20px; font-size: 14px; border-bottom: 1px solid rgba(48,54,61,0.5); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .empty-state { padding: 40px; text-align: center; color: var(--muted); }
+    .empty-state .eicon { font-size: 36px; margin-bottom: 10px; }
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand a span{color:#e63312;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#333;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+
+  
+  /* ── UNIFIED ADMIN SIDEBAR ── */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:#111;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;z-index:100;}
+  .sidebar-brand{padding:24px 20px;border-bottom:1px solid #1e1e1e;}
+  .sidebar-brand a{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.08em;color:#fff;text-decoration:none;display:block;}
+  .sidebar-brand small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;margin-top:2px;}
+  .sidebar-role{margin:12px 16px;background:rgba(230,51,18,0.12);border:1px solid rgba(230,51,18,0.2);border-radius:4px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#e63312;text-align:center;}
+  .nav-section{padding:16px 0;border-bottom:1px solid #1e1e1e;}
+  .nav-section-label{padding:0 20px 8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#444;}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:all 0.15s;position:relative;}
+  .nav-link:hover{color:#f0f0f0;background:rgba(255,255,255,0.03);}
+  .nav-link.active{color:#fff;background:rgba(230,51,18,0.08);}
+  .nav-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#e63312;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid #1e1e1e;}
+  .back-home{display:block;text-align:center;background:#161616;border:1px solid #252525;color:#555;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px;border-radius:4px;text-decoration:none;transition:all 0.2s;}
+  .back-home:hover{color:#f0f0f0;border-color:#333;}
+  .main{margin-left:220px;padding:20px 36px 36px;}
+
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="/admin_dashboard">GO4DM</a>
+    <small>Disaster Management</small>
+  </div>
+  <div class="sidebar-role">🛡 Admin Access</div>
+  <div class="nav-section">
+    <div class="nav-section-label">Operations</div>
+    <a href="/admin_dashboard" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="/queue" class="nav-link active"><span class="nav-icon">🚨</span> Rescue Queue</a>
+    <a href="/assignments" class="nav-link"><span class="nav-icon">📋</span> Assign Teams</a>
+    <a href="/allocations" class="nav-link"><span class="nav-icon">📦</span> Allocate Resources</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Management</div>
+    <a href="/admin" class="nav-link"><span class="nav-icon">🛡</span> Admins</a>
+    <a href="/array" class="nav-link"><span class="nav-icon">👥</span> Citizens</a>
+    <a href="/stack" class="nav-link"><span class="nav-icon">🏥</span> Resources</a>
+    <a href="/teams" class="nav-link"><span class="nav-icon">🚑</span> Teams</a>
+    <a href="/linkedlist" class="nav-link"><span class="nav-icon">🔗</span> Volunteers</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Analytics</div>
+    <a href="/views" class="nav-link"><span class="nav-icon">🔍</span> Database Views</a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="/" class="back-home">← Back to Home</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-header">
+    <h1>🚑 Rescue Queue</h1>
+    <p>FIFO queue for managing rescue requests — first in, first rescued</p>
+  </div>
+
+  <div class="top-row">
+    <div class="form-card">
+      <h2>➕ New Request</h2>
+      <form method="POST">
+        <input type="hidden" name="action" value="enqueue"/>
+        <div class="form-group">
+            <label>Citizen ID</label>
+            <select name="citizen_id" required>
+              {% for c in citizens %}
+              <option value="{{ c.id }}">{{ c.name }} | {{ c.cnic }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="location" placeholder="Area / City" required/>
+        </div>
+        <div class="form-group">
+          <label>Disaster Type</label>
+          <input type="text" name="disaster" placeholder="e.g. Flood, Earthquake" required/>
+        </div>
+        <div class="form-group">
+            <label>Priority</label>
+            <select name="priority" required>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        <button type="submit" class="btn btn-primary">🚨 Add to Queue</button>
+      </form>
+      <form method="POST">
+        <input type="hidden" name="action" value="dequeue"/>
+        <button type="submit" class="btn btn-dequeue">✅ Process Next (Dequeue)</button>
+      </form>
+    </div>
+
+    <div class="queue-panel">
+      <div class="panel-header">
+        <h2>🔴 Pending Queue</h2>
+        <span class="badge-orange">{{ queue|length }} waiting</span>
+      </div>
+      {% if queue %}
+        {% for item in queue %}
+        <div class="queue-item">
+          <div class="queue-num">{{ loop.index }}</div>
+          <div class="queue-info">
+            <div class="qname">{{ item.person }}</div>
+            <div class="qdetails">📍 {{ item.location }}</div>
+          </div>
+          <span class="disaster-tag">{{ item.disaster }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="empty-state">
+        <div class="eicon">✅</div>
+        <p>Queue is empty — all rescues processed!</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="completed-section">
+    <div class="table-card">
+      <div class="table-header">
+        <h2>✅ Completed Rescues</h2>
+        <span class="badge-green">{{ completed|length }} done</span>
+      </div>
+      {% if completed %}
+      <table>
+        <thead>
+          <tr>
+            <th>Person</th>
+            <th>Location</th>
+            <th>Disaster</th>
+            <th>Completed At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in completed %}
+          <tr>
+            <td style="font-weight:600;">{{ item.person }}</td>
+            <td style="color:var(--muted);">📍 {{ item.location }}</td>
+            <td>{{ item.disaster }}</td>
+            <td style="color:var(--green); font-size:13px;">{{ item.completion_time }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="eicon">📋</div>
+        <p>No completed rescues yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

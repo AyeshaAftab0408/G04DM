@@ -1,0 +1,72 @@
+<!-- admin_nav.html (SHARED SIDEBAR - DO NOT DUPLICATE ANYWHERE) -->
+
+<aside class="sidebar">
+
+    <div class="sidebar-brand">
+      <a href="/admin_dashboard">GO4DM</a>
+      <small>Disaster Management</small>
+    </div>
+  
+    <div class="sidebar-role">🛡 Admin Access</div>
+  
+    <!-- OPERATIONS -->
+    <div class="nav-section">
+      <div class="nav-section-label">Operations</div>
+  
+      <a href="/admin_dashboard" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+  
+      <a href="/queue" class="nav-link {% if active_page == 'queue' %}active{% endif %}">
+        <span class="nav-icon">🚨</span> Rescue Queue
+      </a>
+  
+      <a href="/assignments" class="nav-link {% if active_page == 'assignments' %}active{% endif %}">
+        <span class="nav-icon">📋</span> Assign Teams
+      </a>
+  
+      <a href="/allocations" class="nav-link {% if active_page == 'allocations' %}active{% endif %}">
+        <span class="nav-icon">📦</span> Allocate Resources
+      </a>
+    </div>
+  
+    <!-- MANAGEMENT -->
+    <div class="nav-section">
+      <div class="nav-section-label">Management</div>
+  
+      <a href="/admin" class="nav-link {% if active_page == 'admin' %}active{% endif %}">
+        <span class="nav-icon">🛡</span> Admins
+      </a>
+  
+      <a href="/array" class="nav-link {% if active_page == 'array' %}active{% endif %}">
+        <span class="nav-icon">👥</span> Citizens
+      </a>
+  
+      <a href="/stack" class="nav-link {% if active_page == 'stack' %}active{% endif %}">
+        <span class="nav-icon">🏥</span> Resources
+      </a>
+  
+      <a href="/teams" class="nav-link {% if active_page == 'teams' %}active{% endif %}">
+        <span class="nav-icon">🚑</span> Teams
+      </a>
+  
+      <a href="/linkedlist" class="nav-link {% if active_page == 'linkedlist' %}active{% endif %}">
+        <span class="nav-icon">🔗</span> Volunteers
+      </a>
+    </div>
+  
+    <!-- ANALYTICS -->
+    <div class="nav-section">
+      <div class="nav-section-label">Analytics</div>
+  
+      <a href="/views" class="nav-link {% if active_page == 'views' %}active{% endif %}">
+        <span class="nav-icon">🔍</span> Database Views
+      </a>
+    </div>
+  
+    <!-- FOOTER -->
+    <div class="sidebar-footer">
+      <a href="/" class="back-home">← Back to Home</a>
+    </div>
+  
+  </aside>
